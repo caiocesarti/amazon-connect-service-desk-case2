@@ -133,7 +133,7 @@
       atualizarPainelCota();
       if (elAviso) {
         elAviso.textContent =
-          "Modo demonstração (placeholder <WIDGET_ID>): configure CONNECT_WIDGET_SNIPPET na Vercel ou landing/widget-snippet.local.html para conectar à instância real.";
+          "Modo portfólio (FinOps): a instância sandbox do Amazon Connect na AWS foi descomissionada após o estudo. Use o assistente integrado à esquerda, que executa o backend Python Lambda real via /api/lex.";
       }
       return;
     }

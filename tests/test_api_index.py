@@ -98,6 +98,7 @@ def test_vercel_api_config_lex_e_tratamento_erros(servidor_vercel: str) -> None:
     assert _post(f"{servidor_vercel}/api/outra", b"{}")[0] == 404
     assert _post(f"{servidor_vercel}/api/lex", b"{quebrado")[0] == 400
     assert _post(f"{servidor_vercel}/api/lex", b"[1, 2]")[0] == 400
+    assert _post(f"{servidor_vercel}/api/lex", b'{"sessionState": "invalido"}')[0] == 400
     assert _post(f"{servidor_vercel}/api/lex", b"")[0] == 413
 
     partes = urllib.parse.urlparse(servidor_vercel)
@@ -108,3 +109,15 @@ def test_vercel_api_config_lex_e_tratamento_erros(servidor_vercel: str) -> None:
         assert resp_bad.status == 400
     finally:
         conn.close()
+
+
+def test_vercel_api_lex_retorna_500_controlado_em_falha_interna(
+    servidor_vercel: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def _falhar(_evento: dict[str, Any]) -> dict[str, Any]:
+        raise RuntimeError("falha simulada")
+
+    monkeypatch.setattr(api_index.sl, "invocar_lambda", _falhar)
+    status, corpo = _post(f"{servidor_vercel}/api/lex", b'{"inputTranscript": "oi"}')
+    assert status == 500
+    assert corpo == {"erro": "erro interno ao processar atendimento"}

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import http.client
 import json
+import os
 import threading
 import urllib.error
 import urllib.parse
@@ -170,6 +171,14 @@ def test_api_http_config_lex_e_erros(servidor: str) -> None:
 
     assert _post(f"{servidor}/api/lex", b"{nao-json")[0] == 400
     assert _post(f"{servidor}/api/lex", b"[1]")[0] == 400
+    assert _post(f"{servidor}/api/lex", b'{"sessionState": "texto"}')[0] == 400
+    assert _post(f"{servidor}/api/lex", b'{"sessionState": {"intent": []}}')[0] == 400
+    assert (
+        _post(f"{servidor}/api/lex", b'{"sessionState": {"intent": {"slots": "x"}}}')[0] == 400
+    )
+    assert (
+        _post(f"{servidor}/api/lex", b'{"sessionState": {"sessionAttributes": []}}')[0] == 400
+    )
     assert _post(f"{servidor}/api/lex", b"")[0] == 413
     assert _post(f"{servidor}/api/outra", b"{}")[0] == 404
 
@@ -181,3 +190,21 @@ def test_api_http_config_lex_e_erros(servidor: str) -> None:
         assert resp_bad.status == 400
     finally:
         conn.close()
+
+
+def test_api_http_retorna_500_controlado_em_falha_interna(
+    servidor: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def _falhar(_evento: dict[str, Any]) -> dict[str, Any]:
+        raise RuntimeError("falha simulada")
+
+    monkeypatch.setattr(sl, "invocar_lambda", _falhar)
+    status, corpo = _post(f"{servidor}/api/lex", b'{"inputTranscript": "oi"}')
+    assert status == 500
+    assert corpo == {"erro": "erro interno ao processar atendimento"}
+
+
+def test_garantir_lambda_forca_cases_dry_run(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CASES_DRY_RUN", "false")
+    sl._garantir_lambda_no_path()
+    assert os.environ["CASES_DRY_RUN"] == "true"

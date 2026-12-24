@@ -73,10 +73,13 @@ class handler(BaseHTTPRequestHandler):  # noqa: N801
             self._responder_json(413, {"erro": "corpo ausente ou acima do limite"})
             return
         try:
-            evento = json.loads(self.rfile.read(tamanho).decode("utf-8"))
-            if not isinstance(evento, dict):
-                raise ValueError("evento deve ser um objeto JSON")
+            evento = sl.validar_evento_lex(json.loads(self.rfile.read(tamanho).decode("utf-8")))
         except (ValueError, UnicodeDecodeError) as exc:
             self._responder_json(400, {"erro": f"JSON invalido: {exc}"})
             return
-        self._responder_json(200, sl.invocar_lambda(evento))
+        try:
+            resposta = sl.invocar_lambda(evento)
+        except Exception:
+            self._responder_json(500, {"erro": "erro interno ao processar atendimento"})
+            return
+        self._responder_json(200, resposta)

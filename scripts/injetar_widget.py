@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Gera o build estático ``landing/dist/`` com o Communications Widget e a camada FinOps.
 
-Ordem de precedência para obter o snippet do widget (Zero-Leak):
-1. Variável de ambiente ``CONNECT_WIDGET_SNIPPET`` (usada no deploy da Vercel).
+Modo simulação (padrão): a instância AWS do laboratório foi descomissionada, então o build
+usa SEMPRE ``landing/widget-snippet.example.html`` (placeholders) e ignora qualquer snippet
+real vindo do ambiente ou de arquivo local.
+
+Modo AWS histórico (opt-in explícito com ``SD_MODO_AWS=true``), ordem de precedência (Zero-Leak):
+1. Variável de ambiente ``CONNECT_WIDGET_SNIPPET``.
 2. Arquivo local ``landing/widget-snippet.local.html`` (ignorado pelo git).
-3. Fallback para ``landing/widget-snippet.example.html`` (modo demonstração/CI com placeholders).
+3. Fallback para ``landing/widget-snippet.example.html``.
 
 O snippet é codificado em Base64 e injetado em ``landing/dist/assets/js/widget-loader.js``
 junto com o limite FinOps ``WIDGET_MAX_INTERACOES`` (default: 5).
@@ -25,8 +29,30 @@ PASTA_LANDING_PADRAO = RAIZ_PADRAO / "landing"
 PASTA_DIST_PADRAO = PASTA_LANDING_PADRAO / "dist"
 
 
-def resolver_snippet(pasta_landing: Path, env_snippet: str | None = None) -> tuple[str, str]:
+def modo_aws_habilitado(valor: str | None = None) -> bool:
+    """Indica se o modo AWS histórico foi habilitado explicitamente (``SD_MODO_AWS=true``)."""
+    bruto = valor if valor is not None else os.environ.get("SD_MODO_AWS", "")
+    return bruto.strip().lower() in {"true", "1", "yes"}
+
+
+def resolver_snippet(
+    pasta_landing: Path,
+    env_snippet: str | None = None,
+    modo_aws: bool | None = None,
+) -> tuple[str, str]:
     """Devolve ``(conteudo_snippet, origem_utilizada)``."""
+    habilitado = modo_aws_habilitado() if modo_aws is None else modo_aws
+    if not habilitado:
+        arq_exemplo = pasta_landing / "widget-snippet.example.html"
+        if not arq_exemplo.is_file():
+            raise FileNotFoundError(
+                f"Nenhum snippet encontrado em {pasta_landing.as_posix()} (nem example.html)."
+            )
+        return (
+            arq_exemplo.read_text(encoding="utf-8").strip(),
+            "simulacao:widget-snippet.example.html",
+        )
+
     valor_env = (
         env_snippet if env_snippet is not None else os.environ.get("CONNECT_WIDGET_SNIPPET", "")
     ).strip()
@@ -56,6 +82,7 @@ def gerar_build_landing(
     pasta_dist: Path = PASTA_DIST_PADRAO,
     max_interacoes: int = 5,
     env_snippet: str | None = None,
+    modo_aws: bool | None = None,
 ) -> dict[str, str]:
     """Monta ``landing/dist/`` com o carregador FinOps configurado."""
     arq_index = pasta_landing / "index.html"
@@ -67,7 +94,9 @@ def gerar_build_landing(
         if not obrigatorio.is_file():
             raise FileNotFoundError(f"Arquivo obrigatório ausente: {obrigatorio.as_posix()}")
 
-    snippet_html, origem = resolver_snippet(pasta_landing, env_snippet=env_snippet)
+    snippet_html, origem = resolver_snippet(
+        pasta_landing, env_snippet=env_snippet, modo_aws=modo_aws
+    )
     snippet_b64 = base64.b64encode(snippet_html.encode("utf-8")).decode("ascii")
 
     if pasta_dist.exists():

@@ -10,7 +10,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://*.my.connect.aws https://*.amazonaws.com https://*.cloudfront.net https://*.chime.aws https://*.sdkassets.chime.aws; style-src 'self' 'unsafe-inline' https://*.my.connect.aws https://*.cloudfront.net; connect-src 'self' https://*.my.connect.aws https://*.amazonaws.com https://*.cloudfront.net https://*.chime.aws https://*.sdkassets.chime.aws wss://*.my.connect.aws wss://*.amazonaws.com wss://*.chime.aws; img-src 'self' data: https://*.my.connect.aws https://*.cloudfront.net; media-src 'self' blob: https://*.my.connect.aws https://*.chime.aws; frame-src 'self' https://*.my.connect.aws; worker-src 'self' blob:; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
         },
         {
           "key": "X-Content-Type-Options",
@@ -26,7 +26,7 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "microphone=(self \"https://*.my.connect.aws\"), camera=(), geolocation=()"
+          "value": "microphone=(), camera=(), geolocation=()"
         }
       ]
     }

@@ -176,12 +176,19 @@
 
           <div class="card-shadcn card-widget-externo">
             <div>
-              <strong>Atendimento via Janela Flutuante</strong>
-              <p id="aviso-widget">Abra o widget oficial de chamadas e chat da central.</p>
+              <strong>Widget Amazon Connect (Modo Portfólio)</strong>
+              <p id="aviso-widget">
+                Instância AWS descomissionada (FinOps). Use o assistente integrado ao lado (Lambda Python real via /api/lex).
+              </p>
             </div>
-            <button type="button" id="btn-iniciar-atendimento" class="btn-outline-sm">
-              Abrir widget &nearr;
-            </button>
+            <a
+              class="btn-outline-sm"
+              href="https://github.com/caiocesarti/amazon-connect-service-desk-case2/blob/main/docs/03-testes-e-evidencias.md"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Ver evidências na AWS &nearr;
+            </a>
           </div>
         </aside>
       </section>
@@ -199,11 +206,12 @@
             <span class="cronometro-badge" title="Duração do atendimento ativo">
               Atendimento atual: <span id="cronometro">00:00.0</span>
             </span>
+            <button type="button" id="btn-rodar-todos" class="btn-primary-sm">
+              &#9654; Simular fila de atendimentos
+            </button>
             <button type="button" id="btn-reiniciar" class="btn-outline-sm">
               Redefinir turno
             </button>
-            <!-- Mantido oculto caso scripts/testes referenciem -->
-            <button type="button" id="btn-rodar-todos" class="oculto" aria-hidden="true">Rodar</button>
           </div>
         </div>
 
@@ -291,7 +299,7 @@
           <span id="status-finops-topo" class="sr-only">Ativo</span>
           <span id="contador-finops" class="sr-only">0 / 5 sessões</span>
           <button type="button" id="btn-resetar-cota" class="sr-only">Redefinir limite</button>
-          <span class="texto-suave-xs">Amazon Connect &bull; Atendimento 24x7</span>
+          <span class="texto-suave-xs">Amazon Connect &bull; Demo Portfólio (AWS descomissionada)</span>
         </div>
       </div>
     </footer>

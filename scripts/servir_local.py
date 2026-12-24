@@ -29,7 +29,8 @@ INTENCOES_ROTEAVEIS = ("PasswordReset", "NetworkIssue", "HardwareRequest", "Fala
 
 
 def _garantir_lambda_no_path() -> None:
-    os.environ.setdefault("CASES_DRY_RUN", "true")
+    # Modo simulação travado: o laboratório AWS foi descomissionado; nunca chamar boto3.
+    os.environ["CASES_DRY_RUN"] = "true"
     if str(PASTA_LAMBDA) not in sys.path:
         sys.path.insert(0, str(PASTA_LAMBDA))
 
@@ -90,6 +91,27 @@ def carregar_config_simulacao(raiz: Path = RAIZ) -> dict[str, Any]:
         "slot_types": slot_types,
         "nlu_threshold": bot["botLocales"][0]["nluConfidenceThreshold"],
     }
+
+
+def validar_evento_lex(evento: Any) -> dict[str, Any]:
+    """Valida a estrutura mínima de um evento Lex V2 antes de acionar a Lambda."""
+    if not isinstance(evento, dict):
+        raise ValueError("evento deve ser um objeto JSON")
+    estado = evento.get("sessionState")
+    if estado is not None:
+        if not isinstance(estado, dict):
+            raise ValueError("sessionState deve ser um objeto JSON")
+        intent = estado.get("intent")
+        if intent is not None:
+            if not isinstance(intent, dict):
+                raise ValueError("sessionState.intent deve ser um objeto JSON")
+            slots = intent.get("slots")
+            if slots is not None and not isinstance(slots, dict):
+                raise ValueError("sessionState.intent.slots deve ser um objeto JSON")
+        attrs = estado.get("sessionAttributes")
+        if attrs is not None and not isinstance(attrs, dict):
+            raise ValueError("sessionState.sessionAttributes deve ser um objeto JSON")
+    return evento
 
 
 def invocar_lambda(evento: dict[str, Any]) -> dict[str, Any]:
@@ -172,13 +194,16 @@ class ManipuladorSimulador(SimpleHTTPRequestHandler):
             self._responder_json(413, {"erro": "corpo ausente ou acima do limite"})
             return
         try:
-            evento = json.loads(self.rfile.read(tamanho).decode("utf-8"))
-            if not isinstance(evento, dict):
-                raise ValueError("evento deve ser um objeto JSON")
+            evento = validar_evento_lex(json.loads(self.rfile.read(tamanho).decode("utf-8")))
         except (ValueError, UnicodeDecodeError) as exc:
             self._responder_json(400, {"erro": f"JSON inválido: {exc}"})
             return
-        self._responder_json(200, invocar_lambda(evento))
+        try:
+            resposta = invocar_lambda(evento)
+        except Exception:
+            self._responder_json(500, {"erro": "erro interno ao processar atendimento"})
+            return
+        self._responder_json(200, resposta)
 
 
 def criar_servidor(porta: int, dist: Path) -> ThreadingHTTPServer:

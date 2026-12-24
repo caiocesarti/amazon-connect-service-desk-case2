@@ -813,14 +813,29 @@
     if (ocupado) {
       return;
     }
+    var btnTodos = $("btn-rodar-todos");
+    var rotuloOriginal = btnTodos ? btnTodos.textContent : "";
     cancelarCenario = false;
     var nomes = Object.keys(CENARIOS);
-    for (var i = 0; i < nomes.length; i++) {
-      if (cancelarCenario) {
-        return;
+    if (btnTodos) {
+      btnTodos.disabled = true;
+    }
+    try {
+      for (var i = 0; i < nomes.length; i++) {
+        if (cancelarCenario) {
+          return;
+        }
+        if (btnTodos) {
+          btnTodos.textContent = "Simulando (" + (i + 1) + "/" + nomes.length + ")...";
+        }
+        await rodarCenario(nomes[i]);
+        await sleep(600);
       }
-      await rodarCenario(nomes[i]);
-      await sleep(600);
+    } finally {
+      if (btnTodos) {
+        btnTodos.disabled = false;
+        btnTodos.textContent = rotuloOriginal || "\u25B6 Simular fila de atendimentos";
+      }
     }
   }
 
@@ -829,6 +844,11 @@
     pararCronometro();
     sessao = null;
     ocupado = false;
+    var btnTodos = $("btn-rodar-todos");
+    if (btnTodos) {
+      btnTodos.disabled = false;
+      btnTodos.textContent = "\u25B6 Simular fila de atendimentos";
+    }
     metricas = novasMetricas();
     limparTimeline();
     $("console-mensagens").innerHTML = "";
