@@ -57,7 +57,7 @@ jobs:
         run: pytest
 
       - name: Publicar artefatos de build (Lambda ZIP, Lex ZIP e Landing Dist)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: nuvemtech-service-desk-build
           path: |
