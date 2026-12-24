@@ -40,6 +40,10 @@ Resources:
     Properties:
       FunctionName: sd-fulfillment-servicedesk
       Description: "Fulfillment do bot Lex V2 (PasswordReset, NetworkIssue, HardwareRequest e guardrails)."
+      # Nota de empacotamento: o dataset embarcado (dados/service_desk.json) e copiado de
+      # data/service_desk.json pelo script scripts/empacotar_lambda.py (gera dist/sd_fulfillment.zip).
+      # Para deploy via `sam build`, copie data/service_desk.json para lambda/sd_fulfillment/dados/
+      # antes do build (pasta ignorada pelo .gitignore) ou aponte CodeUri para o ZIP gerado.
       CodeUri: ../lambda/sd_fulfillment/
       Handler: handler.lambda_handler
       Environment:

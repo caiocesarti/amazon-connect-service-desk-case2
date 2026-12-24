@@ -44,9 +44,9 @@ jobs:
       - name: Validação dos Contact Flows (2019-10-30) e Lex V2
         run: python scripts/validar_flows.py
 
-      - name: Build do pacote AWS Lambda e da Landing Page (FinOps)
+      - name: Build do pacote AWS Lambda, pacote Lex e Landing Page (placeholder Zero-Leak)
         env:
-          CONNECT_WIDGET_SNIPPET: ${{ secrets.CONNECT_WIDGET_SNIPPET }}
+          # Nunca injeta CONNECT_WIDGET_SNIPPET no CI: artifacts públicos devem conter apenas o placeholder.
           WIDGET_MAX_INTERACOES: "5"
         run: |
           python scripts/empacotar_lambda.py
