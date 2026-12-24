@@ -92,7 +92,8 @@ Antes de adicionar capturas de tela em `docs/img/`:
 
 ## 5. Galeria de Evidências do Laboratório (AWS Sandbox, CCP e Portal)
 
-> *Nota:* Todas as capturas abaixo foram obtidas em ambiente de estudo/sandbox com dados fictícios.
+> *Nota:* Todas as capturas abaixo foram obtidas em conta sandbox da AWS (`us-east-1`) com dados fictícios. Após a validação ponta a ponta, **toda a infraestrutura AWS foi descomissionada** seguindo boas práticas FinOps (Fase 9.2 do runbook).
+> Nas capturas `5.4` a `5.7`, o painel de fundo exibe *"Serviço Indisponível"* porque os testes isolaram o portal estático conectado exclusivamente ao Communications Widget oficial da AWS (sem o servidor local `/api/lex` ativo naquela sessão).
 
 ### 5.1. Portal do Colaborador e Painel do Supervisor (`Atendimento Online`)
 Interface web com status ativo (`Atendimento Online`), acompanhamento de protocolos abertos e indicadores simulados de FCR e TMA:

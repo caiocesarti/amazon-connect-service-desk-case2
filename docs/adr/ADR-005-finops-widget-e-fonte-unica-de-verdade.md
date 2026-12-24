@@ -17,7 +17,7 @@ duplicadas no JavaScript do front-end.
 1. **Camada FinOps e injeção em build-time (`scripts/injetar_widget.py` +
    `landing/assets/js/widget-loader.template.js`):** o snippet real do widget nunca é versionado —
    é lido de `CONNECT_WIDGET_SNIPPET` na Vercel ou de `landing/widget-snippet.local.html`
-   (ignorado pelo `.gitignore`), com fallback para `landing/widget-snippet.example.html`. O build
+   (ignorado pelo `.gitignore`), com fallback para `landing/widget-snippet.example.html`. **Atualização (modo simulação):** com a AWS descomissionada, essas duas fontes só são lidas se `SD_MODO_AWS=true`; por padrão o build usa sempre o snippet com placeholders. O build
    injeta o snippet em Base64 em `landing/dist/`, e o carregador só inicializa o widget sob demanda
    após bloquear automação (`navigator.webdriver` / user-agents de robôs) e aplicar teto de
    interações por navegador (`WIDGET_MAX_INTERACOES`, padrão `5`, em `localStorage`), reforçado por
@@ -35,7 +35,13 @@ duplicadas no JavaScript do front-end.
 
 - ✅ Protege a conta de laboratório contra sessões fantasma de crawlers e preserva a política
   Zero-Leak no deploy público da Vercel.
+- ✅ O CI público (`.github/workflows/ci.yml`) gera `landing/dist/` exclusivamente com o template
+  placeholder (`<WIDGET_ID>`), impedindo vazamento de snippets em artifacts públicos do GitHub
+  Actions.
 - ✅ Elimina *drift* entre o portal demonstrativo e os artefatos reais do Amazon Connect/Lex/Lambda.
 - ⚠️ A cota em `localStorage` é uma barreira leve de cliente (pode ser limpa manualmente no
   navegador). Em produção, o controle seria reforçado com autenticação JWT no widget do Amazon
   Connect e *rate limiting* na borda (WAF).
+- ⚠️ A diretiva `'unsafe-inline'` em `script-src` no `vercel.json` é um trade-off documentado para
+  compatibilidade com o snippet inline oficial do Amazon Connect Communications Widget. Em uma
+  aplicação produtiva endurecida, seria substituída por *nonces* ou hashes CSP por requisição.

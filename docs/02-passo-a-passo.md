@@ -2,6 +2,9 @@
 
 Este guia detalha **clique a clique** como provisionar 100% da solução **NuvemTech Service Desk (Case 2)** na região **`us-east-1` (N. Virginia)**, desde a criação da instância do Amazon Connect até o teste final de ponta a ponta no Chat, Voz WebRTC, Connect Cases e Contact Control Panel (CCP v2).
 
+
+> **Guia histórico de reprodução:** a infraestrutura AWS descrita aqui foi provisionada, validada e **descomissionada** (Fase 9.2). O repositório hoje roda somente em **modo simulação** (CASES_DRY_RUN=true, widget com placeholders). Use este guia apenas se quiser recriar o laboratório em uma conta sandbox própria, definindo SD_MODO_AWS=true no build da landing.
+
 ---
 
 ## Visão Geral da Ordem de Provisionamento
@@ -447,3 +450,4 @@ Quando finalizar os testes e capturar os prints (lembre-se de ocultar os 12 díg
 2. **Amazon Lex V2:** exclua o bot `SD-ServiceDesk-Bot`.
 3. **AWS Lambda + CloudWatch:** exclua a função `sd-fulfillment-servicedesk` e o log group `/aws/lambda/sd-fulfillment-servicedesk`.
 4. **Amazon S3:** esvazie e exclua o bucket `sd-kb-artigos-<SEU_ACCOUNT_ID>-us-east-1` e o bucket automático `amazon-connect-*`.
+5. **Amazon Connect (verificação final):** confirme em **Billing → Cost Explorer** que não há custos remanescentes (número de telefone reivindicado, Lex, logs e buckets) e remova também a variável `CONNECT_WIDGET_SNIPPET` da Vercel e o secret do GitHub, se existirem.
